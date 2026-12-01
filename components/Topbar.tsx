@@ -1,14 +1,27 @@
-"use client";
+﻿"use client";
 
 import {
   Activity,
   Bell,
   CalendarDays,
-  ChevronDown,
+  LogOut,
   ShieldCheck,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 export default function Topbar() {
+  const router = useRouter();
+  const { user, logout } = useAuth();
+
+  const displayName =
+    user?.username || user?.email || user?.role || "Authorized User";
+
+  async function handleLogout() {
+    await logout();
+    router.replace("/login");
+  }
+
   return (
     <header
       className="
@@ -24,42 +37,23 @@ export default function Topbar() {
           gap-4 px-5 sm:px-8 xl:px-10
         "
       >
-        {/* Page identity */}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span
-              className="
-                text-[10px] font-bold uppercase tracking-[0.25em]
-                text-[#00FFC8]
-              "
-            >
+            <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#00FFC8]">
               GenXBaby OS
             </span>
             <span className="text-[#00FFC8]/40">/</span>
-            <span
-              className="
-                text-[10px] uppercase tracking-[0.15em]
-                text-[#A8FFEA]
-              "
-            >
+            <span className="text-[10px] uppercase tracking-[0.15em] text-[#A8FFEA]">
               Administration
             </span>
           </div>
 
-          <h1
-            className="
-              mt-1 truncate text-lg font-semibold tracking-tight
-              text-[#E8FFF9] sm:text-xl drop-shadow-[0_0_6px_#00FFC8]
-            "
-          >
+          <h1 className="mt-1 truncate text-lg font-semibold tracking-tight text-[#E8FFF9] drop-shadow-[0_0_6px_#00FFC8] sm:text-xl">
             Enterprise Pricing & Risk Control
           </h1>
         </div>
 
-        {/* System information */}
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-
-          {/* System status */}
           <div
             className="
               hidden items-center gap-2 rounded-md
@@ -69,12 +63,7 @@ export default function Topbar() {
             "
           >
             <Activity size={14} className="text-[#00FFC8]" />
-            <span
-              className="
-                text-[10px] font-semibold uppercase tracking-wider
-                text-[#A8FFEA]
-              "
-            >
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#A8FFEA]">
               System
             </span>
             <span className="h-1.5 w-1.5 rounded-full bg-[#00FFC8]" />
@@ -83,15 +72,13 @@ export default function Topbar() {
             </span>
           </div>
 
-          {/* Security */}
           <div className="hidden items-center gap-2 lg:flex">
             <ShieldCheck size={15} className="text-[#00FFC8]" />
             <span className="text-[11px] text-[#A8FFEA]">
-              Secure Access
+              Authenticated Access
             </span>
           </div>
 
-          {/* Notifications */}
           <button
             type="button"
             aria-label="Notifications"
@@ -111,19 +98,16 @@ export default function Topbar() {
             />
           </button>
 
-          {/* User menu */}
-          <button
-            type="button"
+          <div
             className="
-              flex items-center gap-2 rounded-md
+              flex min-w-0 items-center gap-2 rounded-md
               border border-[#00FFC8]/30 bg-[#041019]/60 px-3 py-2
-              transition hover:bg-[#06202F]/80
               shadow-[0_0_12px_#00FFC833]
             "
           >
             <div
               className="
-                flex h-7 w-7 items-center justify-center
+                flex h-7 w-7 shrink-0 items-center justify-center
                 rounded-full bg-[#00FFC8]/15 text-[11px]
                 font-bold text-[#00FFC8]
               "
@@ -131,16 +115,36 @@ export default function Topbar() {
               GX
             </div>
 
-            <span className="hidden text-xs font-medium text-[#E8FFF9] sm:block">
-              Administrator
-            </span>
+            <div className="hidden min-w-0 sm:block">
+              <div className="max-w-[180px] truncate text-xs font-medium text-[#E8FFF9]">
+                {displayName}
+              </div>
+              <div className="text-[9px] font-semibold uppercase tracking-wider text-[#00FFC8]">
+                {user?.role || "Authenticated"}
+              </div>
+            </div>
+          </div>
 
-            <ChevronDown size={14} className="text-[#A8FFEA]" />
+          <button
+            type="button"
+            onClick={handleLogout}
+            aria-label="Sign out"
+            title="Sign out"
+            className="
+              flex items-center gap-2 rounded-md
+              border border-[#00FFC8]/30 bg-[#041019]/60 px-3 py-2
+              text-[#A8FFEA] transition
+              hover:border-red-400/50 hover:bg-red-950/30 hover:text-white
+            "
+          >
+            <LogOut size={15} />
+            <span className="hidden text-xs font-medium sm:inline">
+              Sign out
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Terminal information strip */}
       <div
         className="
           flex items-center justify-between border-t border-[#00FFC8]/20
@@ -148,12 +152,7 @@ export default function Topbar() {
         "
       >
         <div className="flex items-center gap-4">
-          <span
-            className="
-              text-[9px] font-semibold uppercase tracking-[0.18em]
-              text-[#A8FFEA]
-            "
-          >
+          <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#A8FFEA]">
             PLATFORM
           </span>
           <span className="text-[10px] font-medium text-[#E8FFF9]">

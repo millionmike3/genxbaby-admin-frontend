@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 type PricingResponse = {
   base_rate: number;
@@ -11,6 +12,7 @@ type PricingResponse = {
 };
 
 export default function PricingDashboard() {
+  const { accessToken } = useAuth();
   const [payload, setPayload] = useState({
     fico: 720,
     ltv: 75,
@@ -37,16 +39,28 @@ export default function PricingDashboard() {
     setResult(null);
 
     try {
-      const res = await fetch(
-        process.env.NEXT_PUBLIC_PRICING_ADMIN_URL + "/admin/test-scenario",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      );
+      if (!accessToken) {
+        throw new Error("Your session has expired. Please sign in again.");
+      }
 
-      const data = await res.json();
+      const res = await fetch("/api/pricing/admin/test-scenario", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(
+          data?.detail || data?.message || data?.error ||
+          `Pricing request failed (${res.status})`
+        );
+      }
 
       if (!data.valid) {
         setIssues(data.issues || []);
